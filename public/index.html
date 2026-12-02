@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AsyncCRUD — Data Mahasiswa & Karyawan Terintegrasi REST API</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge" aria-hidden="true">API</div>
+        <div>
+          <h1>AsyncCRUD Registry</h1>
+          <p class="subtitle">Manajemen Data Mahasiswa &amp; Karyawan Berbasis Asynchronous REST API</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div id="connection-pill" class="connection-pill" role="status" aria-live="polite">
+          <span class="status-dot" id="connection-dot"></span>
+          <span id="connection-label">REST API Lokal</span>
+        </div>
+
+        <label class="control-select-wrap" title="Simulasikan latensi jaringan untuk melihat loading & AbortController">
+          <span>Latensi:</span>
+          <select id="delay-select" aria-label="Simulasi Latensi API">
+            <option value="0">0 ms (Normal)</option>
+            <option value="700">700 ms (Lambat)</option>
+            <option value="1800">1800 ms (Sangat Lambat)</option>
+          </select>
+        </label>
+
+        <label class="toggle-chip" title="Aktifkan untuk menguji penanganan error try/catch pada async fetch">
+          <input type="checkbox" id="simulate-error-toggle" />
+          <span>Simulasi Error</span>
+        </label>
+
+        <button type="button" class="btn btn-secondary" id="btn-api-settings">
+          Pengaturan API
+        </button>
+      </div>
+    </header>
+
+    <!-- Error / Status Banner -->
+    <div id="global-alert" class="global-alert hidden" role="alert">
+      <div class="alert-content">
+        <strong id="global-alert-title">Gagal memuat data dari API</strong>
+        <p id="global-alert-message"></p>
+      </div>
+      <div class="alert-actions">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-retry-fetch">Coba Lagi</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-dismiss-alert" aria-label="Tutup peringatan">Tutup</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="stats-grid" aria-label="Ringkasan Data">
+      <article class="stat-card">
+        <span class="stat-label">Total Terdata</span>
+        <strong class="stat-value" id="stat-total">-</strong>
+        <span class="stat-hint">Seluruh entri di API</span>
+      </article>
+      <article class="stat-card stat-card-blue">
+        <span class="stat-label">Mahasiswa</span>
+        <strong class="stat-value" id="stat-mahasiswa">-</strong>
+        <span class="stat-hint">Akademik &amp; Prodi</span>
+      </article>
+      <article class="stat-card stat-card-teal">
+        <span class="stat-label">Karyawan</span>
+        <strong class="stat-value" id="stat-karyawan">-</strong>
+        <span class="stat-hint">Divisi &amp; Operasional</span>
+      </article>
+      <article class="stat-card stat-card-green">
+        <span class="stat-label">Status Aktif</span>
+        <strong class="stat-value" id="stat-aktif">-</strong>
+        <span class="stat-hint">Terverifikasi aktif</span>
+      </article>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Data Table Card -->
+      <section class="card table-section" aria-label="Daftar Data Mahasiswa dan Karyawan">
+        <div class="toolbar">
+          <div class="search-group">
+            <input
+              type="search"
+              id="search-input"
+              class="input-control"
+              placeholder="Cari nama, NIM/NIP, jurusan/divisi, email, atau atribut bebas..."
+              aria-label="Cari data"
+            />
+            <select id="filter-kategori" class="input-control" aria-label="Filter kategori">
+              <option value="Semua">Semua Kategori</option>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Karyawan">Karyawan</option>
+            </select>
+            <select id="filter-status" class="input-control" aria-label="Filter status">
+              <option value="Semua">Semua Status</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Lulus">Lulus</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+            <select id="sort-select" class="input-control" aria-label="Urutkan data">
+              <option value="newest">Terbaru</option>
+              <option value="oldest">Terlama</option>
+              <option value="name_asc">Nama A-Z</option>
+              <option value="name_desc">Nama Z-A</option>
+            </select>
+          </div>
+
+          <div class="action-group">
+            <button type="button" class="btn btn-secondary" id="btn-sync-all" title="Menjalankan Promise.all(health + records) secara paralel">
+              Sinkron (Promise.all)
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-reset-demo" title="Kembalikan data contoh awal di API lokal">
+              Reset Demo
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-add-record">
+              + Tambah Data
+            </button>
+          </div>
+        </div>
+
+        <div class="table-meta-bar">
+          <span id="table-count-label">Memuat data...</span>
+          <span id="async-indicator" class="async-indicator hidden">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="async-indicator-text">Memproses permintaan async...</span>
+          </span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Identitas</th>
+                <th>Kategori &amp; Unit</th>
+                <th>Kontak</th>
+                <th>Status</th>
+                <th>Atribut Bebas</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="records-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <h3>Tidak ada data yang cocok</h3>
+          <p>Ubah kata kunci pencarian, filter, atau tambahkan data Mahasiswa / Karyawan baru.</p>
+          <button type="button" class="btn btn-primary" id="btn-empty-add">+ Tambah Data Baru</button>
+        </div>
+      </section>
+
+      <!-- Live Async API Inspector -->
+      <aside class="card inspector-section" aria-label="Monitor Asynchronous API">
+        <div class="inspector-header">
+          <div>
+            <h2>Live Async API Monitor</h2>
+            <p>Memantau setiap pemanggilan <code>fetch()</code> &amp; <code>async/await</code> secara real-time</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost-dark" id="btn-clear-logs">Bersihkan</button>
+        </div>
+
+        <div class="inspector-legend">
+          <span class="legend-chip"><code>GET</code> Read</span>
+          <span class="legend-chip"><code>POST</code> Create</span>
+          <span class="legend-chip"><code>PUT/PATCH</code> Update</span>
+          <span class="legend-chip"><code>DELETE</code> Remove</span>
+          <span class="legend-chip"><code>AbortController</code></span>
+        </div>
+
+        <div id="api-log-list" class="api-log-list">
+          <div class="api-log-empty">Belum ada aktivitas API.</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Create / Edit Modal -->
+  <div id="record-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="record-modal-title">Tambah Data Baru</h2>
+          <p class="modal-subtitle" id="record-modal-subtitle">Data akan dikirim secara asynchronous ke REST API</p>
+        </div>
+        <button type="button" class="btn-icon" id="btn-close-record-modal" aria-label="Tutup dialog">&times;</button>
+      </div>
+
+      <form id="record-form" novalidate>
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="field-kategori">Kategori <span class="req">*</span></label>
+              <select id="field-kategori" name="kategori" required>
+                <option value="Mahasiswa">Mahasiswa</option>
+                <option value="Karyawan">Karyawan</option>
+              </select>
+              <small class="field-error" data-error-for="kategori"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-status">Status <span class="req">*</span></label>
+              <select id="field-status" name="status" required>
+                <option value="Aktif">Aktif</option>
+                <option value="Cuti">Cuti</option>
+                <option value="Lulus">Lulus</option>
+                <option value="Nonaktif">Nonaktif</option>
+              </select>
+              <small class="field-error" data-error-for="status"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-nama">Nama Lengkap <span class="req">*</span></label>
+              <input type="text" id="field-nama" name="nama" placeholder="Contoh: Alya Putri Ramadhani" required />
+              <small class="field-error" data-error-for="nama"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-nomorInduk" id="label-nomorInduk">NIM / NIP <span class="req">*</span></label>
+              <input type="text" id="field-nomorInduk" name="nomorInduk" placeholder="Contoh: 2023010145 / EMP-2024-01" required />
+              <small class="field-error" data-error-for="nomorInduk"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-unit" id="label-unit">Jurusan / Divisi <span class="req">*</span></label>
+              <input type="text" id="field-unit" name="unit" placeholder="Contoh: Teknik Informatika / Engineering" required />
+              <small class="field-error" data-error-for="unit"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-peran" id="label-peran">Semester / Jabatan</label>
+              <input type="text" id="field-peran" name="peran" placeholder="Contoh: Semester 6 / Backend Developer" />
+              <small class="field-error" data-error-for="peran"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-email">Email <span class="req">*</span></label>
+              <input type="email" id="field-email" name="email" placeholder="nama@domain.ac.id" required />
+              <small class="field-error" data-error-for="email"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-telepon">No. Telepon</label>
+              <input type="text" id="field-telepon" name="telepon" placeholder="081234567890" />
+              <small class="field-error" data-error-for="telepon"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="field-tahunMasuk">Tahun Masuk</label>
+              <input type="number" id="field-tahunMasuk" name="tahunMasuk" min="1980" max="2100" />
+              <small class="field-error" data-error-for="tahunMasuk"></small>
+            </div>
+
+            <div class="form-field form-field-full">
+              <label for="field-catatan">Catatan</label>
+              <textarea id="field-catatan" name="catatan" rows="2" placeholder="Keterangan tambahan (opsional)"></textarea>
+              <small class="field-error" data-error-for="catatan"></small>
+            </div>
+          </div>
+
+          <div class="custom-fields-box">
+            <div class="custom-fields-header">
+              <div>
+                <strong>Atribut Tambahan (Data Bebas)</strong>
+                <p>Tambahkan pasangan field-nilai dinamis sesuai kebutuhan, misal <code>IPK: 3.88</code> atau <code>Lokasi: Jakarta</code>.</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-add-custom-field">+ Tambah Atribut</button>
+            </div>
+            <div id="custom-fields-list" class="custom-fields-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-record-modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-record">
+            <span class="btn-label">Simpan Data</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="detail-modal-title">Detail Data (GET /api/records/:id)</h2>
+          <p class="modal-subtitle">Diambil langsung secara asynchronous dari API</p>
+        </div>
+        <button type="button" class="btn-icon" id="btn-close-detail-modal" aria-label="Tutup detail">&times;</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btn-close-detail-footer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Konfirmasi Hapus Data</h2>
+        <button type="button" class="btn-icon" id="btn-close-delete-modal" aria-label="Tutup konfirmasi">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-confirm-text">Apakah Anda yakin ingin menghapus data ini dari API?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btn-cancel-delete">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Ya, Hapus (DELETE)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title">Pengaturan Integrasi REST API</h2>
+          <p class="modal-subtitle">Pilih antara REST API Lokal Node.js atau Endpoint Eksternal</p>
+        </div>
+        <button type="button" class="btn-icon" id="btn-close-settings-modal" aria-label="Tutup pengaturan">&times;</button>
+      </div>
+      <form id="settings-form">
+        <div class="modal-body">
+          <div class="radio-card-group">
+            <label class="radio-card">
+              <input type="radio" name="apiMode" value="local" id="mode-local" checked />
+              <div>
+                <strong>REST API Lokal (Node.js + JSON Storage)</strong>
+                <p>Endpoint <code>/api/records</code> — mendukung CRUD penuh persisten, validasi server, simulasi latensi, dan concurrency lock.</p>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="apiMode" value="external" id="mode-external" />
+              <div>
+                <strong>Endpoint API Eksternal (MockAPI / JSONPlaceholder / Custom)</strong>
+                <p>Hubungkan langsung ke URL REST API eksternal Anda dengan format JSON standar atau skema pengguna JSONPlaceholder.</p>
+              </div>
+            </label>
+          </div>
+
+          <div id="external-url-group" class="form-field hidden">
+            <label for="field-external-url">URL Endpoint API Eksternal</label>
+            <input
+              type="url"
+              id="field-external-url"
+              placeholder="https://jsonplaceholder.typicode.com/users"
+            />
+            <div class="preset-links">
+              <span>Contoh cepat:</span>
+              <button type="button" class="link-btn" data-preset-url="https://jsonplaceholder.typicode.com/users">JSONPlaceholder /users</button>
+            </div>
+            <small class="field-hint">
+              Catatan: API publik read/mock seperti JSONPlaceholder menerima <code>POST/PUT/DELETE</code> dan mengembalikan status sukses tanpa menyimpan permanen di server mereka. Untuk penyimpanan permanen eksternal, gunakan endpoint MockAPI.io atau backend REST Anda sendiri.
+            </small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-settings">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan &amp; Muat Ulang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

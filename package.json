@@ -1,0 +1,22 @@
+{
+  "name": "async-crud-mahasiswa-karyawan",
+  "version": "1.0.0",
+  "description": "Aplikasi CRUD asynchronous data Mahasiswa & Karyawan terintegrasi REST API (Node.js + Fetch async/await)",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "asynchronous",
+    "crud",
+    "rest-api",
+    "fetch",
+    "async-await",
+    "mahasiswa",
+    "karyawan"
+  ],
+  "license": "MIT"
+}

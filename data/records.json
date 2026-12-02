@@ -1,0 +1,115 @@
+[
+  {
+    "id": "da6cbb49-c623-4449-8bfb-3e5531047130",
+    "nama": "Alya Putri Ramadhani",
+    "nomorInduk": "2023010145",
+    "kategori": "Mahasiswa",
+    "unit": "Teknik Informatika",
+    "peran": "Semester 6",
+    "email": "alya.ramadhani@kampus.ac.id",
+    "telepon": "081234567801",
+    "status": "Aktif",
+    "tahunMasuk": 2023,
+    "catatan": "Fokus riset Rekayasa Perangkat Lunak & Web API",
+    "customFields": {
+      "IPK": "3.88",
+      "Beasiswa": "Unggulan"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  },
+  {
+    "id": "57657df0-09f4-46ee-949f-b870729abda7",
+    "nama": "Bima Pratama Wijaya",
+    "nomorInduk": "EMP-2021-018",
+    "kategori": "Karyawan",
+    "unit": "Engineering & Platform",
+    "peran": "Backend Developer",
+    "email": "bima.wijaya@perusahaan.co.id",
+    "telepon": "081298765402",
+    "status": "Aktif",
+    "tahunMasuk": 2021,
+    "catatan": "Penanggung jawab layanan REST API internal",
+    "customFields": {
+      "Lokasi": "Jakarta Selatan",
+      "Grade": "Senior"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  },
+  {
+    "id": "44f2636a-aa79-46d2-95ac-77055ec0d859",
+    "nama": "Citra Dewi Lestari",
+    "nomorInduk": "2022040089",
+    "kategori": "Mahasiswa",
+    "unit": "Sistem Informasi",
+    "peran": "Semester 8",
+    "email": "citra.lestari@kampus.ac.id",
+    "telepon": "081345678903",
+    "status": "Cuti",
+    "tahunMasuk": 2022,
+    "catatan": "Sedang mengikuti program magang industri 1 semester",
+    "customFields": {
+      "IPK": "3.74",
+      "Pembimbing": "Dr. Hendra"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  },
+  {
+    "id": "f04bcee6-4d8e-4a8f-91b7-059075f36bb5",
+    "nama": "Dimas Adi Nugroho",
+    "nomorInduk": "EMP-2024-042",
+    "kategori": "Karyawan",
+    "unit": "Human Resources",
+    "peran": "People Operations",
+    "email": "dimas.nugroho@perusahaan.co.id",
+    "telepon": "085612345604",
+    "status": "Aktif",
+    "tahunMasuk": 2024,
+    "catatan": "Mengelola onboarding karyawan baru & administrasi",
+    "customFields": {
+      "Lokasi": "Bandung",
+      "Shift": "Hybrid"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  },
+  {
+    "id": "4fcdebc0-80fb-4255-9817-a8029d1540bb",
+    "nama": "Farah Nabila Kusuma",
+    "nomorInduk": "2020020031",
+    "kategori": "Mahasiswa",
+    "unit": "Manajemen Bisnis",
+    "peran": "Alumni / Yudisium",
+    "email": "farah.kusuma@kampus.ac.id",
+    "telepon": "082112233405",
+    "status": "Lulus",
+    "tahunMasuk": 2020,
+    "catatan": "Lulus dengan predikat Cum Laude",
+    "customFields": {
+      "IPK": "3.92",
+      "TahunLulus": "2024"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  },
+  {
+    "id": "b786209c-4681-4ca6-8f34-dbfeea205349",
+    "nama": "Raka Mahendra Putra",
+    "nomorInduk": "EMP-2019-007",
+    "kategori": "Karyawan",
+    "unit": "Product & Design",
+    "peran": "UI/UX Lead",
+    "email": "raka.putra@perusahaan.co.id",
+    "telepon": "087855667706",
+    "status": "Nonaktif",
+    "tahunMasuk": 2019,
+    "catatan": "Kontrak proyek selesai per akhir kuartal",
+    "customFields": {
+      "Lokasi": "Yogyakarta"
+    },
+    "createdAt": "2026-12-02T10:11:05.668Z",
+    "updatedAt": "2026-12-02T10:11:05.668Z"
+  }
+]
